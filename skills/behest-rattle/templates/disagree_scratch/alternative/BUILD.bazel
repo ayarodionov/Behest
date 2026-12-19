@@ -1,0 +1,7 @@
+# Scratch: the second implementation, proved against a copy of the approved clauses.
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "alternative",
+    deps = ["@rattle//library/std"],
+)

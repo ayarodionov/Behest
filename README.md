@@ -6,7 +6,7 @@ The name comes from "at someone's behest": the human asks, the AI builds.
 
 **Origin:** I asked Claude (Anthropic's AI) what a language on top of OTP should look like if AI writes most of the code. This design is what it proposed; I'm sharing it to get the community's view. Fittingly, the project itself was made the way Behest proposes: a human asked, the AI built.
 
-> Status: a design proposal for the language, with a runnable [Elixir prototype](prototype/) of the contracts and no compiler yet. The workflow itself can be used today as [Claude skills](skills/) for 15 languages, and a first [experiment](experiment/results/README.md) has measured what it gains and costs. Feedback welcome. See [Discussion](#discussion).
+> Status: a design proposal for the language, with a runnable [Elixir prototype](prototype/) of the contracts and no compiler yet. The workflow itself can be used today as [Claude skills](skills/) for 16 languages, and a first [experiment](experiment/results/README.md) has measured what it gains and costs. Feedback welcome. See [Discussion](#discussion).
 
 ## Why
 
@@ -108,7 +108,7 @@ These are small runs in which an AI played the human, so they are a first look, 
 - A second outside view: a [response](docs/chatgpt-response.md) and an [independent proposal](docs/chatgpt-independent-proposal.md) written by ChatGPT, and [Claude's review](docs/claude-review-of-chatgpt.md) of both
 - [Examples](examples/): sketches in proposed syntax
 - [Prototype](prototype/): inline examples, properties and effect checks as an Elixir macro library you can run today
-- [Skills](skills/): the same workflow as Claude skills for ordinary Elixir, Erlang, Go, Rust, Python, Java, Julia, TypeScript, Kotlin, C#, Scala, Gleam, Clojure, Haskell and OCaml projects, in three tiers matched to risk, with scripts and a hook that enforce it, no new language needed. You can [install just the skills](skills/README.md#install) without the rest of the repo.
+- [Skills](skills/): the same workflow as Claude skills for ordinary Elixir, Erlang, Go, Rust, Python, Java, Julia, TypeScript, Kotlin, C#, Scala, Gleam, Clojure, Haskell, OCaml and Rattle projects, in three tiers matched to risk, with scripts and a hook that enforce it, no new language needed. You can [install just the skills](skills/README.md#install) without the rest of the repo.
 - [Experiment](experiment/): a kit for testing whether the approach helps: three underspecified tasks, the human's answers, hidden checks scored per decision. Runs with and without the skills are recorded, with their limits.
 
 ## Discussion

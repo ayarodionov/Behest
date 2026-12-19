@@ -70,7 +70,7 @@ What it shares with Behest: the human and the AI meet at a contract, not at the 
 - **Domain.** Rattle targets low-level systems code compiled to x86 Linux. Behest targets processes, messages and effects on the BEAM, which Rattle does not cover.
 - **Maturity.** Rattle is a working compiler and proof assistant, marked "not maintained and not accepting contributions" and not security audited. Behest's language has no compiler; its skills work today in existing languages.
 
-The two could work together. A Behest-style loop (questions, examples, disagreement check) could settle what a Rattle `ensures` clause should say before anyone proves it, and the agreed examples could serve as tests of the spec itself.
+The two could work together. A Behest-style loop (questions, examples, disagreement check) could settle what a Rattle `ensures` clause should say before anyone proves it, and the agreed examples could serve as tests of the spec itself. The [`behest-rattle`](../skills/behest-rattle/SKILL.md) skill is a first try at this; its templates have not been run.
 
 ### Typed protocols and session types
 
@@ -81,6 +81,6 @@ Session types check the *conversation* between processes. Behest's language desi
 - **It is not novel in its parts.** Examples, properties, contracts, effect systems and consistency checks all exist. The contribution, if any, is the combination aimed at one problem: a human reviewing AI-written code.
 - **It is not proof.** The disagreement check only finds gaps that the generator reaches, and two implementations written by the same model can share a blind spot.
 - **It has barely been measured.** A small [experiment](../experiment/results/README.md) with AI agents, and an AI playing the human, found a real gain on tasks where the human wants unusual things and almost none where the conventional answer is wanted. There is no study with people showing that they review less or err less. Treat the design as a hypothesis with a first data point.
-- **The language is a design, not a compiler.** What works today is the Elixir prototype and the skills for Elixir, Erlang, Go, Rust, Python, Java, Julia, TypeScript, Kotlin, C#, Scala, Gleam, Clojure, Haskell and OCaml (the Elixir and Julia templates each ran on a user's machine, not in the environment where they were written).
+- **The language is a design, not a compiler.** What works today is the Elixir prototype and the skills for Elixir, Erlang, Go, Rust, Python, Java, Julia, TypeScript, Kotlin, C#, Scala, Gleam, Clojure, Haskell, OCaml and Rattle (the Elixir and Julia templates each ran on a user's machine, not in the environment where they were written; the Rattle templates have not been run).
 
 *Sources for other tools' behaviour: Martin Fowler's article above, the Clover and Dafny papers linked above, Rattle's README and threat model as published on 17 December 2026 (only the README and the threat model summary were read, not the code; nothing was run), and general knowledge of Eiffel, SPARK and the property-testing libraries. I did not re-verify Eiffel, SPARK, Verus or Lean for this page, and the tools move quickly, so check their current documentation.*

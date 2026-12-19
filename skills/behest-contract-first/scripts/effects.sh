@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Heuristic effect scan for Elixir, Erlang, Go, Julia, Rust, Python, Java, TypeScript/JavaScript,
-# Kotlin, C#, Gleam, Clojure, Haskell, OCaml and Scala source files. A grep, not a proof.
+# Kotlin, C#, Gleam, Clojure, Haskell, OCaml, Scala and Rattle source files. A grep, not a proof.
 #
 # What the code may do is declared in a comment (any comment style works):
 #     # behest-effects: none            (Elixir, Julia, Python)
 #     %% behest-effects: time, ets      (Erlang)
-#     // behest-effects: send, time     (Go, Rust, Java, TypeScript, Kotlin, C#, Scala)
+#     // behest-effects: send, time     (Go, Rust, Java, TypeScript, Kotlin, C#, Scala, Rattle)
 #     ;; behest-effects: none           (Clojure)
 #     -- behest-effects: none           (Haskell)
 #     (* behest-effects: none *)        (OCaml)
@@ -23,7 +23,7 @@
 #
 # The language is chosen from each implementation file's extension
 # (.ex .exs .erl .hrl | .go | .jl | .rs | .py | .java | .ts .tsx .js .jsx .mjs .cjs | .kt .kts | .cs |
-# .gleam | .clj .cljs .cljc | .hs | .ml .mli | .scala .sc).
+# .gleam | .clj .cljs .cljc | .hs | .ml .mli | .scala .sc | .rt).
 # Prefer the first form: the declaration then lives in the human-approved
 # contract file, which the AI cannot edit, not in the code being checked.
 # Exits 1 if a file uses an effect it did not declare, or has no declaration.
@@ -54,12 +54,23 @@ lang_of() {
     *.hs)                   echo haskell ;;
     *.ml|*.mli)             echo ocaml ;;
     *.scala|*.sc)           echo scala ;;
+    *.rt)                   echo rattle ;;
     *)                      echo unknown ;;
   esac
 }
 
 # pattern_for LANG EFFECT -> extended regex ("" = this effect does not apply)
 pattern_for() {
+  # Rattle is Rust-like: Rust's patterns, plus its own ways to do IO, threads and shared state.
+  if [ "$1" = rattle ]; then
+    case "$2" in
+      io)    echo "$(pattern_for rust io)|#\\[unconfined\\]|#!\\[unconfined\\]|(requires|always) io|os::linux" ;;
+      spawn) echo "$(pattern_for rust spawn)|thread::join" ;;
+      state) echo '(^|[^A-Za-z_])static |Mutex|RwLock|Atomic[A-Z]|RefCell|OnceLock|OnceCell|thread_local!|Arc<' ;;
+      *)     pattern_for rust "$2" ;;
+    esac
+    return
+  fi
   case "$1:$2" in
     beam:send)   echo '(^|[^A-Za-z_.])send\(|Process\.send|GenServer\.(call|cast|reply)|gen_server:(call|cast|reply)|erlang:send|[A-Za-z_)] ! ' ;;
     beam:spawn)  echo 'spawn|Task\.(async|start)|start_link|Agent\.start|Supervisor\.start|supervisor:start' ;;
@@ -189,7 +200,7 @@ for f in "$@"; do
 
   lang="$(lang_of "$f")"
   if [ "$lang" = unknown ]; then
-    echo "$f: unknown language (supported: .ex .exs .erl .hrl .go .jl .rs .py .java .ts .tsx .js .jsx .mjs .cjs .kt .kts .cs .gleam .clj .cljs .cljc .hs .ml .mli .scala .sc)" >&2
+    echo "$f: unknown language (supported: .ex .exs .erl .hrl .go .jl .rs .py .java .ts .tsx .js .jsx .mjs .cjs .kt .kts .cs .gleam .clj .cljs .cljc .hs .ml .mli .scala .sc .rt)" >&2
     status=1
     continue
   fi
@@ -206,7 +217,9 @@ for f in "$@"; do
   for eff in $EFFECTS; do
     pat="$(pattern_for "$lang" "$eff")"
     [ -n "$pat" ] || continue
-    hits="$(grep -nE "$pat" "$f" | grep -vE '^[0-9]+:[[:space:]]*(#|%|//|/\*|\*|--|;|\(\*)' || true)"
+    comment='^[0-9]+:[[:space:]]*(#|%|//|/\*|\*|--|;|\(\*)'
+    [ "$lang" = rattle ] && comment='^[0-9]+:[[:space:]]*(//|/\*|\*)'   # '#[...]' is an attribute there
+    hits="$(grep -nE "$pat" "$f" | grep -vE "$comment" || true)"
     ign="$(ignore_for "$lang" "$eff")"
     if [ -n "$ign" ] && [ -n "$hits" ]; then
       hits="$(echo "$hits" | grep -vE "$ign" || true)"

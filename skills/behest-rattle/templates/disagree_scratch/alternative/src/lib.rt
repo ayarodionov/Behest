@@ -1,0 +1,9 @@
+// Scratch. Copy the approved clauses exactly (compare with CONTRACT.surface), and write a
+// deliberately different body. It must build, so it is proved to meet the same contract.
+
+#[total]
+pub fn midpoint(a: u32, b: u32) -> u32
+    ensures { (result + result ≡ a + b) ⊎ (result + result + 1 ≡ a + b) }
+{
+    if a < b { a + (b - a) / 2 } else { b + (a - b) / 2 }
+}

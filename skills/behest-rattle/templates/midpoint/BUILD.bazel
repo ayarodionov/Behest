@@ -1,0 +1,13 @@
+# Contract file (approve it): the crate's rules, axioms and which tests run.
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "midpoint",
+    deps = ["@rattle//library/std"],
+)
+
+rattle_test(
+    name = "midpoint_test",
+    size = "small",
+    crate = ":midpoint",
+)

@@ -1,0 +1,12 @@
+# Scratch: runs both implementations on the same inputs. Unproved, so it may print.
+load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "compare",
+    proved = False,
+    deps = [
+        "@rattle//library/std",
+        "//midpoint",                          # the implementation under contract
+        "//behest_scratch/alternative",
+    ],
+)

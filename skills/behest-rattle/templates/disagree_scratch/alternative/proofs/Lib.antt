@@ -1,0 +1,3 @@
+-- The AI's part: proofs are checked by AnTT, and nobody needs to read them.
+-- The default tactic tries every goal that has no proof of its own.
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic

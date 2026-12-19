@@ -1,6 +1,6 @@
 # Behest as Claude skills
 
-The same idea as the [Behest language](../README.md), delivered as Claude skills that work on ordinary Elixir, Erlang, Go, Rust, Python, Java, Julia, TypeScript, Kotlin, C#, Scala, Gleam, Clojure, Haskell and OCaml projects today. No new language and no compiler: before writing code, Claude shows the human every choice the request left open, each with a proposed answer, as concrete cases. The agreed answers become a contract of examples and properties that the implementation must pass.
+The same idea as the [Behest language](../README.md), delivered as Claude skills that work on ordinary Elixir, Erlang, Go, Rust, Python, Java, Julia, TypeScript, Kotlin, C#, Scala, Gleam, Clojure, Haskell, OCaml and Rattle projects today. No new language and no compiler: before writing code, Claude shows the human every choice the request left open, each with a proposed answer, as concrete cases. The agreed answers become a contract of examples and properties that the implementation must pass.
 
 | Skill | Purpose |
 | --- | --- |
@@ -20,6 +20,7 @@ The same idea as the [Behest language](../README.md), delivered as Claude skills
 | [`behest-clojure`](behest-clojure/SKILL.md) | `clojure.test` and test.check contract and disagreement check |
 | [`behest-haskell`](behest-haskell/SKILL.md) | QuickCheck contract and disagreement check |
 | [`behest-ocaml`](behest-ocaml/SKILL.md) | QCheck contract and disagreement check |
+| [`behest-rattle`](behest-rattle/SKILL.md) | `requires`/`ensures` proved by the compiler, `#[test]` examples, a script that freezes the clauses inside `.rt` files, disagreement check between two proved implementations (templates not run) |
 
 Use `behest-contract-first` together with the one for your language.
 
@@ -54,7 +55,7 @@ The workflow has three levels, chosen by risk. What never changes is that every 
 
 ## Install
 
-You do **not** need the whole Behest repo. The skills are self-contained folders (`behest-contract-first` plus one per language: `behest-elixir`, `behest-erlang`, `behest-go`, `behest-rust`, `behest-python`, `behest-java`, `behest-julia`, `behest-typescript`, `behest-kotlin`, `behest-csharp`, `behest-scala`, `behest-gleam`, `behest-clojure`, `behest-haskell`, `behest-ocaml`), and installing means copying them into a Claude Code skills directory:
+You do **not** need the whole Behest repo. The skills are self-contained folders (`behest-contract-first` plus one per language: `behest-elixir`, `behest-erlang`, `behest-go`, `behest-rust`, `behest-python`, `behest-java`, `behest-julia`, `behest-typescript`, `behest-kotlin`, `behest-csharp`, `behest-scala`, `behest-gleam`, `behest-clojure`, `behest-haskell`, `behest-ocaml`, `behest-rattle`), and installing means copying them into a Claude Code skills directory:
 
 | Where | Path | Effect |
 | --- | --- | --- |
@@ -65,7 +66,7 @@ Install `behest-contract-first` plus the one for your language (or all of them).
 
 ### Easiest: ask Claude Code to install them
 
-If you use Claude Code, paste a prompt like this into a session (replace `<LANGUAGES>` with yours, from `elixir`, `erlang`, `go`, `rust`, `python`, `java`, `julia`, `typescript`, `kotlin`, `csharp`, `scala`, `gleam`, `clojure`, `haskell`, `ocaml`, and say "project install" if you want them in the current project instead of for all your projects):
+If you use Claude Code, paste a prompt like this into a session (replace `<LANGUAGES>` with yours, from `elixir`, `erlang`, `go`, `rust`, `python`, `java`, `julia`, `typescript`, `kotlin`, `csharp`, `scala`, `gleam`, `clojure`, `haskell`, `ocaml`, `rattle`, and say "project install" if you want them in the current project instead of for all your projects):
 
 ```text
 Install the Behest skills from https://github.com/ayarodionov/Behest for me.
@@ -83,7 +84,7 @@ Claude runs the same steps as Option 1 below and will ask your permission before
 ```sh
 src="$(mktemp -d)"
 git clone --depth 1 --filter=blob:none --sparse https://github.com/ayarodionov/Behest "$src"
-git -C "$src" sparse-checkout set skills/behest-contract-first skills/behest-elixir skills/behest-erlang skills/behest-go skills/behest-rust skills/behest-python skills/behest-java skills/behest-julia skills/behest-typescript skills/behest-kotlin skills/behest-csharp skills/behest-scala skills/behest-gleam skills/behest-clojure skills/behest-haskell skills/behest-ocaml
+git -C "$src" sparse-checkout set skills/behest-contract-first skills/behest-elixir skills/behest-erlang skills/behest-go skills/behest-rust skills/behest-python skills/behest-java skills/behest-julia skills/behest-typescript skills/behest-kotlin skills/behest-csharp skills/behest-scala skills/behest-gleam skills/behest-clojure skills/behest-haskell skills/behest-ocaml skills/behest-rattle
 mkdir -p ~/.claude/skills                       # or <project>/.claude/skills
 cp -r "$src"/skills/behest-* ~/.claude/skills/
 rm -rf "$src"
@@ -117,7 +118,7 @@ Then start a new Claude Code session and ask for something the skill covers, for
 - Claude Code (the scripts and the hook run on your machine).
 - `bash`. On Windows use WSL or Git Bash.
 - `python3`, only for the edit-blocking hook.
-- For Erlang: EUnit and PropEr. For Elixir: Mix, and StreamData or PropEr (or neither, with the standard-library templates). For Go: Go 1.21 or newer, nothing else. For Rust: cargo and access to crates.io (proptest). For Python: `pip install pytest hypothesis mypy`. For Java: a JDK and JUnit 5 (Maven or Gradle; the example runs with just `javac` and the JUnit console jar). For Julia: the `Test` and `Random` standard libraries. For TypeScript: Node 18 or newer, `vitest` and `fast-check`. For Kotlin: Gradle with Kotest. For C#: the .NET SDK with xUnit and FsCheck. For Scala: sbt with ScalaCheck. For Gleam: `gleeunit` and `qcheck`. For Clojure: `test.check`. For Haskell: GHC with QuickCheck. For OCaml: dune with `qcheck-core` (see the language skills).
+- For Erlang: EUnit and PropEr. For Elixir: Mix, and StreamData or PropEr (or neither, with the standard-library templates). For Go: Go 1.21 or newer, nothing else. For Rust: cargo and access to crates.io (proptest). For Python: `pip install pytest hypothesis mypy`. For Java: a JDK and JUnit 5 (Maven or Gradle; the example runs with just `javac` and the JUnit console jar). For Julia: the `Test` and `Random` standard libraries. For TypeScript: Node 18 or newer, `vitest` and `fast-check`. For Kotlin: Gradle with Kotest. For C#: the .NET SDK with xUnit and FsCheck. For Scala: sbt with ScalaCheck. For Gleam: `gleeunit` and `qcheck`. For Clojure: `test.check`. For Haskell: GHC with QuickCheck. For OCaml: dune with `qcheck-core`. For Rattle: a Rattle toolchain and Bazel, on x86-64 Linux (see the language skills).
 
 ### Update or remove
 
@@ -157,7 +158,7 @@ This writes `.behest-approved` (commit it). `approved.sh check` fails if any app
 
 Claude then cannot edit an approved file or the lock file; it is told to stop and explain instead. To change a contract, you run `approved.sh unlock <file>`, edit, and approve again.
 
-**3. Check effects.** `scripts/effects.sh --declared <contract> <implementation files>` fails if the implementation uses an effect (`send`, `spawn`, `ets`, `io`, `time`, `random`, `state`) the contract did not declare. The language is chosen from the file extension (`.ex .exs .erl .hrl`, `.go`, `.jl`, `.rs`, `.py`, `.java`, `.ts .tsx .js .jsx .mjs .cjs`, `.kt .kts`, `.cs`, `.scala .sc`, `.gleam`, `.clj .cljs .cljc`, `.hs`, `.ml .mli`). It is a grep heuristic, not a proof.
+**3. Check effects.** `scripts/effects.sh --declared <contract> <implementation files>` fails if the implementation uses an effect (`send`, `spawn`, `ets`, `io`, `time`, `random`, `state`) the contract did not declare. The language is chosen from the file extension (`.ex .exs .erl .hrl`, `.go`, `.jl`, `.rs`, `.py`, `.java`, `.ts .tsx .js .jsx .mjs .cjs`, `.kt .kts`, `.cs`, `.scala .sc`, `.gleam`, `.clj .cljs .cljc`, `.hs`, `.ml .mli`, `.rt`). It is a grep heuristic, not a proof.
 
 **4. Measure the contract.** `scripts/mutate.py --test "<command that runs the contract>" <implementation files>` makes one small change at a time to the implementation (swaps `<` and `<=`, `+` and `-`, `true` and `false`, `0` and `1`, and so on), reruns the contract and restores the file. A change the contract still passes on is printed as `SURVIVED`: it is either a missing example or a change that makes no difference. It works on text, so it is the same script for every language; it needs `python3`, refuses approved contract files, and restores the originals even when interrupted. For code written as a chain of steps it also deletes one step at a time (a line starting with `|>` or `.name(`), and in regular expressions it changes character classes (`[^...]` to `[...]`, one member dropped, `]+` to `]*`). It is slow (one contract run per mutant; `--max` limits the number) and a heuristic: mutants that no longer compile count as killed.
 
@@ -183,11 +184,11 @@ The full log, with what each test found, is in [STATUS.md](STATUS.md). In short:
 | Part | State |
 | --- | --- |
 | Workflow scripts (`check_open.sh`, `approved.sh`, the edit-blocking hook) | Run on sample projects and in every example's `check.sh` |
-| Effect scan (`effects.sh`) | Patterns for all 15 languages run on good and bad sample files. A text search, not a proof; it has given one false alarm, since fixed |
+| Effect scan (`effects.sh`) | Patterns for all 16 languages run on good and bad sample files. A text search, not a proof; it has given one false alarm, since fixed |
 | Mutation check (`mutate.py`) | Run on the Python, Go, Erlang and Elixir code here; it found real gaps in the `median` contracts and in the `gen_server` example |
 | Erlang, Go, Rust, Python, Java, TypeScript, Clojure, Haskell, OCaml templates | Compiled and run where they were written |
 | Elixir and Julia contract and disagreement templates | Run on a user's machine. The Elixir stateful template was run where it was written; the Elixir reference-model template was not run |
-| Kotlin, C#, Scala, Gleam templates | **Not run.** Written from documentation; expect small API differences |
+| Kotlin, C#, Scala, Gleam, Rattle templates | **Not run.** Written from documentation; expect small API differences. Rattle needs x86-64 Linux and a long bootstrap |
 | Install steps | Option 1 run against GitHub; Option 2 run on a local archive |
 
 **Does it help?** In the [experiment](../experiment/results/README.md), on tasks where the human wants several unusual things, the skills got 52 of 52 decisions right and a plain prompt 46 of 52 after one round of corrections; the light tier got 26 of 26 at the same agent time as the plain prompt. On tasks where the conventional answer is what the human wants, a plain prompt was nearly as good (63 of 69 against 69 of 69) at a fifth of the cost. These are small runs with an AI playing the human, so treat them as a first look, not as proof.

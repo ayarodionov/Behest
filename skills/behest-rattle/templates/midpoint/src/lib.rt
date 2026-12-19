@@ -1,0 +1,13 @@
+// The contract is each `pub fn` header below: attributes, signature and clauses.
+// The body is the AI's part. Freeze the header with contract_surface.py, not this file.
+
+#[cfg(test)]
+mod tests;
+
+/// The midpoint of `a` and `b`, rounded down. It never overflows.
+#[total]
+pub fn midpoint(a: u32, b: u32) -> u32
+    ensures { (result + result ≡ a + b) ⊎ (result + result + 1 ≡ a + b) }
+{
+    a / 2 + b / 2 + (a % 2 + b % 2) / 2
+}

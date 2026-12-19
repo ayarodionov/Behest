@@ -10,7 +10,7 @@ Behest is a **design proposal** for a BEAM language where a human approves a sho
 | --- | --- | --- |
 | `docs/`, `examples/*.bh`, `README.md` | The language design and sketches in proposed syntax (`.bh` files are not runnable) | Markdown |
 | `prototype/` | The contracts as an Elixir macro library (`use Behest`, `defspec`) that fails *compilation* when an example, property or effect check fails | Mix, no deps |
-| `skills/` | The same workflow as Claude Code skills for 15 languages, plus scripts and a hook that enforce it. This is the part people actually install and use | bash, python3, per-language test tools |
+| `skills/` | The same workflow as Claude Code skills for 16 languages, plus scripts and a hook that enforce it. This is the part people actually install and use | bash, python3, per-language test tools |
 | `experiment/` | A kit measuring whether the skills help: underspecified Elixir tasks, answer sheets, hidden checks, recorded results | Elixir scripts |
 
 ## Commands
@@ -34,6 +34,7 @@ skills/behest-contract-first/scripts/check_open.sh [OPEN.md]
 skills/behest-contract-first/scripts/approved.sh approve|check|list|unlock FILE...
 skills/behest-contract-first/scripts/effects.sh --declared CONTRACT IMPL...
 skills/behest-contract-first/scripts/mutate.py --test "CMD" [--max N] IMPL...
+skills/behest-rattle/scripts/contract_surface.py [--check SURFACE] FILE.rt...   # Rattle: freeze the clauses inside .rt files
 
 # Experiment
 experiment/new_run.sh TASK plain|behest DIR            # DIR must be outside this repo
@@ -53,7 +54,7 @@ elixir experiment/score.exs TASK path/to/solution.ex
 
 ## Keeping things consistent
 
-- The list of 15 supported languages is repeated in many places: `README.md`, `skills/README.md` (skill table, install list, sparse-checkout command, prompt, requirements, Status), the `behest-contract-first/SKILL.md` frontmatter description and body, and the extension list in `effects.sh` (also quoted in `skills/README.md`). Adding or renaming a language means updating all of them.
+- The list of 16 supported languages is repeated in many places: `README.md`, `skills/README.md` (skill table, install list, sparse-checkout command, prompt, requirements, Status), the `behest-contract-first/SKILL.md` frontmatter description and body, and the extension list in `effects.sh` (also quoted in `skills/README.md`). Adding or renaming a language means updating all of them.
 - `skills/STATUS.md` is the log of what was actually run; entries are appended at the end and must say what was and was not tested. Do not claim a template was run unless it was. `skills/README.md` "Status" summarises it.
 - `skills/SUGGESTIONS.md` and `docs/suggestions.md` list ideas not yet done; when one is implemented, update the list.
 - Experiment numbers quoted in `README.md`, `skills/README.md` and `experiment/README.md` come from `experiment/results/README.md`; keep them in sync.
