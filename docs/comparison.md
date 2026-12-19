@@ -15,6 +15,7 @@ Behest's bet is a middle path: a contract that is **short, executable and frozen
 | Property-based testing (QuickCheck, PropEr, Hypothesis) | Properties | Random testing | No | Finds bugs, not missing intent | Writing good properties is hard |
 | Design by contract (Eiffel, SPARK, specs and Dialyzer) | Pre/postconditions, types | Runtime checks or static analysis | No | No | Moderate; needs the language |
 | Verification-aware languages (Dafny, Verus, Lean) | Formal specifications | A proof checker | No | Partly (the proof fails) | High; people must read formal logic |
+| Rattle (Anthropic, research preview) | `requires`/`ensures` contracts in a dependent type theory | A proof checker, down to the x86 executable | No | Partly (the proof fails) | High; people must read formal logic |
 | Typed protocols (session types) | The protocol | The type checker | n/a | Message mismatches only | Moderate; needs a research-grade type system |
 
 ## One by one
@@ -55,7 +56,21 @@ Clover's consistency idea is the nearest relative of Behest's **disagreement che
 - **Strength.** A proof covers all inputs; a Behest contract covers its examples plus what random search reaches. Behest does not claim correctness. It claims a smaller gap between intent and code.
 - **Ecosystem.** Dafny and Verus are separate languages or toolchains. Behest's skills work in the languages you already use, including Erlang and Elixir where such tools barely exist.
 
-If you need proof (cryptography, kernels, safety-critical code), use these. Behest is for the large amount of code where a proof is not worth it but "the AI said it works" is not enough either.
+If you need proof (cryptography, kernels, safety-critical code), use these, or Rattle below. Behest is for the large amount of code where a proof is not worth it but "the AI said it works" is not enough either.
+
+### Rattle
+
+[Rattle](https://github.com/anthropics/rattle) is a Rust-like language with dependent types that Anthropic published as a research preview in December 2026. It is the closest project in motivation: its README says formal verification becomes critical "when LLMs write most code". Functions carry `requires` and `ensures` contracts written in AnTT, Anthropic's own proof assistant, and the compiler must prove that the final x86 executable meets them. The demos include a verified zlib, a verified ray tracer and a formal x86 model on which Linux boots.
+
+What it shares with Behest: the human and the AI meet at a contract, not at the code. What differs:
+
+- **Strength.** Rattle proves its contracts for every input and every thread schedule. Behest tests them on examples and random cases. This is a large gap, and it is in Rattle's favour.
+- **Where the guarantee stops.** Proofs are about Rattle's intermediate representation (MIR), so the step from source to MIR is trusted, not proved. Its [threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md) also trusts the new AnTT kernel, the x86 and Linux models, the build, and the contract of every foreign function. It makes no claims about time or memory use.
+- **The spec is still the human's problem.** Rattle's threat model says it plainly: "You still need to review the contracts and specifications." A proof shows that the code meets the spec, not that the spec says what was meant. The zlib demo's specification is about 500 lines of formal logic. Behest works mostly on this side: it asks about unclear cases, turns answers into concrete examples a non-expert can judge, and looks for gaps with the disagreement check. Rattle's README says nothing about how a spec is agreed on.
+- **Domain.** Rattle targets low-level systems code compiled to x86 Linux. Behest targets processes, messages and effects on the BEAM, which Rattle does not cover.
+- **Maturity.** Rattle is a working compiler and proof assistant, marked "not maintained and not accepting contributions" and not security audited. Behest's language has no compiler; its skills work today in existing languages.
+
+The two could work together. A Behest-style loop (questions, examples, disagreement check) could settle what a Rattle `ensures` clause should say before anyone proves it, and the agreed examples could serve as tests of the spec itself.
 
 ### Typed protocols and session types
 
@@ -68,4 +83,4 @@ Session types check the *conversation* between processes. Behest's language desi
 - **It has barely been measured.** A small [experiment](../experiment/results/README.md) with AI agents, and an AI playing the human, found a real gain on tasks where the human wants unusual things and almost none where the conventional answer is wanted. There is no study with people showing that they review less or err less. Treat the design as a hypothesis with a first data point.
 - **The language is a design, not a compiler.** What works today is the Elixir prototype and the skills for Elixir, Erlang, Go, Rust, Python, Java, Julia, TypeScript, Kotlin, C#, Scala, Gleam, Clojure, Haskell and OCaml (the Elixir and Julia templates each ran on a user's machine, not in the environment where they were written).
 
-*Sources for other tools' behaviour: Martin Fowler's article above, the Clover and Dafny papers linked above, and general knowledge of Eiffel, SPARK and the property-testing libraries. I did not re-verify Eiffel, SPARK, Verus or Lean for this page, and the tools move quickly, so check their current documentation.*
+*Sources for other tools' behaviour: Martin Fowler's article above, the Clover and Dafny papers linked above, Rattle's README and threat model as published on 17 December 2026 (only the README and the threat model summary were read, not the code; nothing was run), and general knowledge of Eiffel, SPARK and the property-testing libraries. I did not re-verify Eiffel, SPARK, Verus or Lean for this page, and the tools move quickly, so check their current documentation.*

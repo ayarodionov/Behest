@@ -102,7 +102,7 @@ These are small runs in which an AI played the human, so they are a first look, 
 
 - [Walkthrough](docs/walkthrough.md): a worked example of the human-AI loop, from request to approved contract
 - [Design](docs/design.md): goals, syntax, checks, build plan, open questions
-- [Comparison](docs/comparison.md): how Behest differs from spec-driven tools, TDD, property testing, design by contract, Dafny and session types
+- [Comparison](docs/comparison.md): how Behest differs from spec-driven tools, TDD, property testing, design by contract, Dafny, Rattle and session types
 - [Suggestions](docs/suggestions.md): fifteen ideas for where to take this next, each with the evidence behind it
 - Outside views: a [response](docs/copilot-response.md) and an [independent proposal](docs/copilot-independent-proposal.md) written by GitHub Copilot, and [Claude's review](docs/claude-review-of-copilot.md) of both
 - A second outside view: a [response](docs/chatgpt-response.md) and an [independent proposal](docs/chatgpt-independent-proposal.md) written by ChatGPT, and [Claude's review](docs/claude-review-of-chatgpt.md) of both
